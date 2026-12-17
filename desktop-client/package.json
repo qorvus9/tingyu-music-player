@@ -1,0 +1,77 @@
+{
+  "name": "tingyu-desktop-client",
+  "version": "1.3.6",
+  "private": true,
+  "description": "听屿 · 私人音乐播放器",
+  "author": "Private deployment",
+  "license": "MIT",
+  "main": "main.cjs",
+  "scripts": {
+    "dist": "electron-builder --win nsis portable --x64 --publish never"
+  },
+  "devDependencies": {
+    "electron": "40.10.6",
+    "electron-builder": "26.0.12"
+  },
+  "build": {
+    "appId": "com.tingyu.desktop",
+    "productName": "听屿",
+    "asar": true,
+    "files": [
+      "main.cjs",
+      "preload.cjs",
+      "settings.html",
+      "settings.js",
+      "package.json",
+      "icon.ico",
+      "icon.png",
+      "LICENSE",
+      "README.zh-CN.md",
+      "desktop-preload.cjs",
+      "taskbar.cjs",
+      "window-corners.cjs",
+      "startup.cjs",
+      "startup-monitor.cjs",
+      "startup-preload.cjs",
+      "startup.html",
+      "startup.js",
+      "taskbar-icons/*.png",
+      "updater.cjs",
+      "update-provider.cjs",
+      "update-policy.cjs",
+      "update-preload.cjs",
+      "update.html",
+      "update.js",
+      "update-public-key.pem",
+      "windows-messages.cjs"
+    ],
+    "directories": {
+      "output": "../../outputs/windows"
+    },
+    "win": {
+      "icon": "icon.ico",
+      "target": [
+        "nsis",
+        "portable"
+      ],
+      "signExecutable": false
+    },
+    "nsis": {
+      "oneClick": false,
+      "perMachine": false,
+      "allowToChangeInstallationDirectory": true,
+      "createDesktopShortcut": true,
+      "artifactName": "Tingyu-Setup-${version}-${arch}.${ext}",
+      "shortcutName": "听屿"
+    },
+    "portable": {
+      "artifactName": "Tingyu-Portable-${version}-${arch}.${ext}"
+    },
+    "executableName": "Tingyu",
+    "publish": []
+  },
+  "dependencies": {
+    "electron-updater": "6.8.11"
+  },
+  "productName": "听屿"
+}

@@ -1,0 +1,36 @@
+# Dependencies and generated output
+node_modules/
+dist/
+dist-ssr/
+dist_electron/
+coverage/
+out/
+*.tsbuildinfo
+
+# Local configuration and credentials
+.env
+.env.*
+!.env.example
+*.local
+*.pem
+*.key
+*.p12
+*.pfx
+*.keystore
+!desktop-client/update-public-key.pem
+.npmrc
+.netrc
+credentials*.json
+
+# Private server implementation and deployment notes
+deploy/
+vendor/
+docs/private/
+docs/custom-api-readme.md
+.github/workflows/deploy.yml
+
+# Local tooling
+.DS_Store
+.idea/
+.vscode/
+*.log

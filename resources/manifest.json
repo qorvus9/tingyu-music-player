@@ -1,0 +1,29 @@
+{
+  "name": "听屿",
+  "short_name": "听屿",
+  "description": "留一座小岛，安静听歌。",
+  "start_url": "/alger/",
+  "display": "standalone",
+  "background_color": "#ffffff",
+  "theme_color": "#000000",
+  "icons": [
+    {
+      "src": "/alger/icon-192.png",
+      "type": "image/png",
+      "sizes": "192x192"
+    },
+    {
+      "src": "/alger/icon-512.png",
+      "type": "image/png",
+      "sizes": "512x512"
+    },
+    {
+      "src": "/alger/icon-512-maskable.png",
+      "type": "image/png",
+      "sizes": "512x512",
+      "purpose": "maskable"
+    }
+  ],
+  "scope": "/alger/",
+  "id": "/alger/"
+}

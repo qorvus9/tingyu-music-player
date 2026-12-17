@@ -1,0 +1,2 @@
+window.startup.onStatus(state=>{document.body.classList.toggle('failed',state.failed===true);document.getElementById('message').textContent=state.message;document.getElementById('actions').hidden=false;document.querySelector('.loading').setAttribute('aria-label',state.failed?'连接尚未完成':'正在加载');});
+for(const button of document.querySelectorAll('[data-action]'))button.onclick=()=>window.startup.action(button.dataset.action);
