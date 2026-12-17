@@ -3,7 +3,7 @@ const {Provider}=require('electron-updater/out/providers/Provider');
 const {CancellationToken}=require('builder-util-runtime');
 const fs=require('node:fs'),path=require('node:path');
 const {readSignedRelease}=require('./update-policy.cjs');
-const RELEASE_FEED='https://github.com/lizenglei12-boop/tingyu-music-player/releases/latest/download/';
+const RELEASE_FEED='https://github.com/qorvus9/tingyu-music-player/releases/latest/download/';
 class SignedReleaseProvider extends Provider {
  constructor(_options,_updater,runtime){super({...runtime,isUseMultipleRangeRequest:false});this.release=null;}
  async getLatestVersion(){
