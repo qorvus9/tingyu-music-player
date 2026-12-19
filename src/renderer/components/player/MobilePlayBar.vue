@@ -28,6 +28,7 @@
           preview-disabled
         />
         <div class="mini-song-text">
+          <playback-quality class="mr-1.5" />
           <n-ellipsis line-clamp="1">
             <span class="mini-song-title">{{ playMusic.name }}</span>
             <span class="mx-2 text-gray-500 dark:text-gray-400">-</span>
@@ -65,6 +66,7 @@ import type { Ref } from 'vue';
 import { inject, onMounted, ref, watch } from 'vue';
 
 import MusicFullWrapper from '@/components/lyric/MusicFullWrapper.vue';
+import PlaybackQuality from '@/components/player/PlaybackQuality.vue';
 import { artistList, playMusic, textColors } from '@/hooks/MusicHook';
 import { usePlaybackControl } from '@/hooks/usePlaybackControl';
 import { usePlayerStore } from '@/store/modules/player';

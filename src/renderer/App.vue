@@ -53,6 +53,14 @@ const playerCoreStore = usePlayerCoreStore();
 const userStore = useUserStore();
 const router = useRouter();
 
+if (privateMusic) {
+  watch(() => settingsStore.setData.musicQuality, async (quality) => {
+    if (!playerCoreStore.playMusic?.id) return;
+    const { refreshPlaybackQuality } = await import('./services/playbackController');
+    if (quality === settingsStore.setData.musicQuality) await refreshPlaybackQuality(quality);
+  });
+}
+
 // 监听语言变化
 watch(
   () => settingsStore.setData.language,

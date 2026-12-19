@@ -70,7 +70,9 @@ export default {
     },
     quality: '音質設定',
     qualityDesc: '音楽再生の音質を選択（NetEase Cloud VIP）',
+    adaptiveQualityDesc: '選択した音質が利用できない場合は順に下げます。切り替えても再生位置は保持されます。',
     qualityOptions: {
+      auto: '利用可能な最高音質（自動）',
       standard: '標準',
       higher: '高音質',
       exhigh: '超高音質',

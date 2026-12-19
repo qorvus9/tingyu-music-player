@@ -67,7 +67,9 @@ export default {
     },
     quality: '音質設定',
     qualityDesc: '選擇音樂播放音質（網易云VIP）',
+    adaptiveQualityDesc: '優先播放所選音質，無法取得時逐級降低。切換後將從目前進度繼續。',
     qualityOptions: {
+      auto: '最高可用（自動）',
       standard: '標準',
       higher: '較高',
       exhigh: '極高',

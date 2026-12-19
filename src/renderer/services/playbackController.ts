@@ -24,6 +24,8 @@ import { readPlaybackProgress, savePlaybackProgress } from '@/utils/playerUtils'
 const { message } = createDiscreteApi(['message']);
 
 let reparseGeneration = 0;
+let qualityGeneration = 0;
+let pendingStartTime = 0;
 
 /**
  * 获取当前 generation（用于外部检查）
@@ -212,6 +214,7 @@ export const playTrack = async (
   const { getSongDetail } = useSongDetail();
   const startTime =
     Number.isFinite(options.startTime) && options.startTime! >= 0 ? options.startTime! : 0;
+  pendingStartTime = startTime;
   const maxAttempts = import.meta.env.VITE_PRIVATE_MUSIC ? 1 : 2;
   let candidate = originalMusic;
   for (let attempt = 0; privateRecovery || attempt < maxAttempts; attempt++) {
@@ -315,11 +318,47 @@ export const playTrack = async (
   return false;
 };
 
+// Keep the old stream playing until the replacement URL is ready. Sample the position
+// at handoff so a slow lookup doesn't repeat the last few seconds of the song.
+export const refreshPlaybackQuality = async (quality: string): Promise<void> => {
+  const change = ++qualityGeneration;
+  const generation = getCurrentGeneration();
+  const current = () => change === qualityGeneration && generation === getCurrentGeneration();
+  const core = await getPlayerCoreStore();
+  const song = core.playMusic;
+  if (!current() || !song?.id || song.playMusicUrl?.startsWith('local://')) return;
+  if (!song.playLoading && (!audioService.getCurrentSound() || song.playbackQuality?.requested === quality)) return;
+
+  try {
+    const updated = await useSongDetail().getSongDetail({
+      ...song, playMusicUrl: undefined, playbackQuality: undefined, expiredAt: undefined
+    });
+    if (!current() || core.playMusic.id !== song.id) return;
+    const sound = audioService.getCurrentSound();
+    const startTime = core.playMusic.playLoading ? pendingStartTime : sound?.currentTime;
+    if (startTime === undefined) return;
+    savePlaybackProgress(song.id, startTime);
+    await playTrack(updated, core.userPlayIntent, { startTime, recordHistory: false });
+  } catch {
+    if (current()) message.error('音质切换失败，已保留当前音频');
+  }
+};
+
 export const resumeCurrentSong = async (): Promise<boolean> => {
   const initialGeneration = getCurrentGeneration();
   const core = await getPlayerCoreStore();
   if (initialGeneration !== getCurrentGeneration() || !core.playMusic?.id) return false;
   const song = { ...core.playMusic };
+  if (import.meta.env.VITE_PRIVATE_MUSIC && song.playbackQuality) {
+    const settings = await getSettingsStore();
+    if (initialGeneration !== getCurrentGeneration()) return false;
+    if (song.playbackQuality.requested !== settings.setData.musicQuality) {
+      return playTrack(song, true, {
+        startTime: audioService.getCurrentSound()?.currentTime ?? readPlaybackProgress(song.id),
+        recordHistory: false
+      });
+    }
+  }
   const sound = audioService.getCurrentSound();
   if (
     !song.playMusicUrl ||

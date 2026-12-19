@@ -70,7 +70,9 @@ export default {
     },
     quality: 'Audio Quality',
     qualityDesc: 'Select music playback quality (VIP)',
+    adaptiveQualityDesc: 'Use the selected quality or the next available lower tier. Switching keeps your position.',
     qualityOptions: {
+      auto: 'Best available (auto)',
       standard: 'Standard',
       higher: 'Higher',
       exhigh: 'Extreme',

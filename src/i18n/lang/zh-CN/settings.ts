@@ -67,7 +67,9 @@ export default {
     },
     quality: '音质设置',
     qualityDesc: '选择音乐播放音质（不确保有效）',
+    adaptiveQualityDesc: '优先播放所选音质，无法获取时逐档降低。切换后将从当前进度继续。',
     qualityOptions: {
+      auto: '最高可用（自动）',
       standard: '标准',
       higher: '较高',
       exhigh: '极高',

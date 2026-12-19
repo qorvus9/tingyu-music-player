@@ -70,7 +70,9 @@ export default {
     },
     quality: '음질 설정',
     qualityDesc: '음악 재생 음질 선택 (넷이즈 클라우드 VIP)',
+    adaptiveQualityDesc: '선택한 음질이 없으면 한 단계씩 낮춥니다. 변경해도 재생 위치는 유지됩니다.',
     qualityOptions: {
+      auto: '사용 가능한 최고 음질 (자동)',
       standard: '표준',
       higher: '높음',
       exhigh: '매우 높음',

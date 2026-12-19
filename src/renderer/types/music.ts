@@ -64,6 +64,12 @@ export interface SongResult {
   alia?: string[];
   count: number;
   playMusicUrl?: string;
+  playbackQuality?: {
+    requested: string;
+    level?: string;
+    format?: string;
+    bitrate?: number | null;
+  };
   playLoading?: boolean;
   playbackError?: string;
   lyric?: ILyric;

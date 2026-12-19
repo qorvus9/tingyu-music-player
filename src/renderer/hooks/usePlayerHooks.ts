@@ -113,15 +113,23 @@ export const getSongUrl = async (
   try {
     ensureRequestValid();
     if (import.meta.env.VITE_PRIVATE_MUSIC && !songData.playMusicUrl?.startsWith('local://')) {
+      const level = useSettingsStore().setData.musicQuality || 'auto';
       const config = {
-        timeout: 25000,
-        params: { id, level: useSettingsStore().setData.musicQuality || 'higher' },
-        suppressErrorToast: Boolean(requestId)
+        params: { id, level },
+        suppressErrorToast: !isDownloaded
       };
       const response = await privateRequest.get('/song/url/v1', config);
       ensureRequestValid();
       const media = response.data.data?.[0];
       if (!media?.url) throw new Error('未返回可用的播放地址');
+      if (!isDownloaded) {
+        songData.playbackQuality = {
+          requested: level,
+          level: media.level,
+          format: media.type,
+          bitrate: media.br
+        };
+      }
       return isDownloaded
         ? ({ url: new URL(media.url, location.origin).href, type: media.type, br: media.br } as any)
         : new URL(media.url, location.origin).href;
@@ -337,17 +345,20 @@ export const useSongDetail = () => {
       throw new Error('Request cancelled');
     }
 
-    if (playMusic.expiredAt && playMusic.expiredAt < Date.now()) {
+    const qualityChanged = import.meta.env.VITE_PRIVATE_MUSIC &&
+      playMusic.playbackQuality?.requested !== (useSettingsStore().setData.musicQuality || 'auto');
+    if (qualityChanged || (playMusic.expiredAt && playMusic.expiredAt < Date.now())) {
       // 本地音乐（local:// 协议）不会过期，跳过清除
       if (!playMusic.playMusicUrl?.startsWith('local://')) {
         console.info(`歌曲已过期，重新获取: ${playMusic.name}`);
         playMusic.playMusicUrl = undefined;
+        playMusic.playbackQuality = undefined;
       }
     }
 
     try {
-      const playMusicUrl =
-        playMusic.playMusicUrl || (await getSongUrl(playMusic.id, playMusic, false, requestId));
+      const cachedUrl = playMusic.playMusicUrl;
+      const playMusicUrl = cachedUrl || (await getSongUrl(playMusic.id, playMusic, false, requestId));
 
       // 验证请求
       if (requestId && !playbackRequestManager.isRequestValid(requestId)) {
@@ -355,9 +366,10 @@ export const useSongDetail = () => {
         throw new Error('Request cancelled');
       }
 
-      playMusic.createdAt = Date.now();
-      // 半小时后过期
-      playMusic.expiredAt = playMusic.createdAt + (import.meta.env.VITE_PRIVATE_MUSIC ? 720000 : 1800000);
+      if (!cachedUrl || !playMusic.expiredAt) {
+        playMusic.createdAt = Date.now();
+        playMusic.expiredAt = playMusic.createdAt + (import.meta.env.VITE_PRIVATE_MUSIC ? 720000 : 1800000);
+      }
 
       playMusic.playLoading = false;
       // 返回歌曲信息，背景色和歌词将在播放后异步加载

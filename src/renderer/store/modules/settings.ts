@@ -67,7 +67,10 @@ export const useSettingsStore = defineStore('settings', () => {
     };
 
     // 合并默认设置和保存的设置
-    const mergedSettings = mergeWith({}, setDataDefault, savedSettings, customizer);
+    const defaults = import.meta.env.VITE_PRIVATE_MUSIC
+      ? { ...setDataDefault, musicQuality: 'auto' }
+      : setDataDefault;
+    const mergedSettings = mergeWith({}, defaults, savedSettings, customizer);
 
     // 更新设置并返回
     setSetData(mergedSettings);

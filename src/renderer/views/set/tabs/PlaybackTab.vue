@@ -3,7 +3,7 @@
     <setting-section :title="t('settings.sections.playback')">
       <setting-item
         :title="t('settings.playback.quality')"
-        :description="t('settings.playback.qualityDesc')"
+        :description="t(privateMusic ? 'settings.playback.adaptiveQualityDesc' : 'settings.playback.qualityDesc')"
       >
         <s-select
           v-model="setData.musicQuality"
@@ -138,6 +138,7 @@ const memberLinks = [
 ];
 
 const { t } = useI18n();
+const privateMusic = import.meta.env.VITE_PRIVATE_MUSIC;
 const setData = inject(SETTINGS_DATA_KEY)!;
 const platform = window.electron ? window.electron.ipcRenderer.sendSync('get-platform') : 'web';
 
@@ -163,6 +164,7 @@ watch(pureModeEnabled, (value) => {
 });
 
 const qualityOptions = computed(() => [
+  ...(privateMusic ? [{ label: t('settings.playback.qualityOptions.auto'), value: 'auto' }] : []),
   { label: t('settings.playback.qualityOptions.standard'), value: 'standard' },
   { label: t('settings.playback.qualityOptions.higher'), value: 'higher' },
   { label: t('settings.playback.qualityOptions.exhigh'), value: 'exhigh' },
